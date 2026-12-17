@@ -337,6 +337,18 @@ h2 {
     overflow-wrap: anywhere;
 }
 
+.reveal .btn {
+    width: 100%;
+    max-width: 20rem;
+}
+
+.reveal-name.is-masked {
+    color: var(--green-800);
+    letter-spacing: 0.25em;
+    text-indent: 0.25em; /* compensa o espaço que o letter-spacing deixa à direita */
+    user-select: none;
+}
+
 /* ---------- Acessibilidade: movimento ---------- */
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {

@@ -14,8 +14,9 @@
         <main>
             <div id="friendContainer" class="reveal">
                 <p class="eyebrow">Seu amigo secreto é:</p>
-                <p id="friendName" class="reveal-name" aria-live="polite"></p>
-                <p id="friendHint" class="hint">Guarde segredo: não mostre esta tela para ninguém.</p>
+                <p id="friendName" class="reveal-name is-masked" aria-live="polite"><span aria-hidden="true">••••••</span></p>
+                <button type="button" id="revealBtn" class="btn btn-primary" aria-controls="friendName">Revelar</button>
+                <p id="friendHint" class="hint">Toque em Revelar quando ninguém estiver olhando.</p>
             </div>
         </main>
         <script src="../assets/js/core.js"></script>
