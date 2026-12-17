@@ -29,12 +29,15 @@ jobs:
           node-version: 22
 
       - name: Testes
-        run: node --test tests/core.test.js
+        run: node --test tests/*.test.js
 
       - name: Monta o site (sem tests/, .github/ etc.)
         run: |
           mkdir dist
           cp -r index.html verify assets dist/
+
+      - name: Versiona js e css (?v=hash do conteúdo)
+        run: node scripts/version-assets.js dist
 
       - name: Publica no Cloudflare Pages
         run: npx --yes wrangler@4 pages deploy dist --project-name "$PAGES_PROJECT" --branch main --commit-dirty=true
