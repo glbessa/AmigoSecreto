@@ -4,6 +4,11 @@ let links = new Map(); // nome -> link do amigo sorteado; vazio enquanto a lista
 
 let newNameTxtInp;
 let namesContainer;
+let messageEl;
+let emptyStateEl;
+let countEl;
+let sortBtn;
+let copiedTimer;
 
 function generateLink(name) {
     // Relativo à página atual: funciona em qualquer caminho, porta ou domínio.
@@ -16,59 +21,87 @@ function invalidateLinks() {
     links = new Map();
 }
 
+// Aviso na tela (substitui o alert): kind = 'error' | 'success' | ''.
+function showMessage(text, kind = '') {
+    messageEl.textContent = text;
+    messageEl.className = kind ? `message is-${kind}` : 'message';
+}
+
+function copyLink(name, link, button) {
+    navigator.clipboard.writeText(link).then(() => {
+        clearTimeout(copiedTimer);
+        document.querySelectorAll('.copySecretBtn.is-copied').forEach((b) => b.classList.remove('is-copied'));
+        button.classList.add('is-copied');
+        showMessage(`Link de ${name} copiado. Envie só para ${name}.`, 'success');
+        copiedTimer = setTimeout(() => button.classList.remove('is-copied'), 1800);
+    }).catch(() => {
+        showMessage('Não foi possível copiar. Use um endereço https e permita o acesso à área de transferência.', 'error');
+    });
+}
+
 function render() {
     namesContainer.replaceChildren();
 
     names.forEach((name) => {
-        const row = document.createElement('div');
+        const row = document.createElement('li');
         row.className = 'singleNameContainer';
 
-        const nameTxt = document.createElement('p');
+        const nameTxt = document.createElement('span');
+        nameTxt.className = 'name';
         nameTxt.textContent = name;
 
         const link = links.get(name);
-        const copySecretBtn = document.createElement('img');
-        copySecretBtn.className = 'copySecretBtn';
-        copySecretBtn.alt = 'Copiar link';
+        const copySecretBtn = document.createElement('button');
+        copySecretBtn.type = 'button';
+        copySecretBtn.className = 'icon-btn copySecretBtn';
+        copySecretBtn.setAttribute('aria-label', `Copiar link de ${name}`);
         copySecretBtn.title = link ? 'Copiar link' : 'Sorteie para liberar o link';
-        copySecretBtn.src = link ? 'assets/icons/copy.svg' : 'assets/icons/copy_disabled.svg';
         if (link) {
-            copySecretBtn.addEventListener('click', () => {
-                navigator.clipboard.writeText(link);
-            });
+            copySecretBtn.addEventListener('click', () => copyLink(name, link, copySecretBtn));
         } else {
-            copySecretBtn.setAttribute('aria-disabled', 'true');
-            copySecretBtn.style.cursor = 'not-allowed';
+            copySecretBtn.disabled = true;
         }
 
-        const removeBtn = document.createElement('img');
-        removeBtn.src = 'assets/icons/circular_x.svg';
-        removeBtn.alt = 'Remover';
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'icon-btn removeBtn';
+        removeBtn.setAttribute('aria-label', `Remover ${name}`);
+        removeBtn.title = 'Remover';
         removeBtn.addEventListener('click', () => {
             names = names.filter((n) => n !== name);
             invalidateLinks();
+            showMessage(`${name} removido. Sorteie de novo para gerar os links.`);
             render();
+            newNameTxtInp.focus();
         });
 
         row.append(nameTxt, copySecretBtn, removeBtn);
         namesContainer.appendChild(row);
     });
+
+    emptyStateEl.hidden = names.length > 0;
+    countEl.textContent = names.length ? `${names.length} ${names.length === 1 ? 'pessoa' : 'pessoas'}` : '';
+    sortBtn.disabled = names.length < 2;
 }
 
 function addNewName() {
     const newName = newNameTxtInp.value.trim().replace(/\s+/g, ' ');
     if (newName === '') {
-        alert('Digite um nome para adicionar');
+        showMessage('Digite um nome para adicionar.', 'error');
+        newNameTxtInp.focus();
         return;
     }
     if (names.some((n) => nameKey(n) === nameKey(newName))) {
-        alert(`"${newName}" já está na lista. Use um nome diferente (ex.: com sobrenome).`);
+        showMessage(`"${newName}" já está na lista. Use um nome diferente (ex.: com sobrenome).`, 'error');
+        newNameTxtInp.focus();
         return;
     }
 
     names.push(newName);
     newNameTxtInp.value = '';
+    newNameTxtInp.focus();
     invalidateLinks();
+    showMessage('');
     render();
 }
 
@@ -77,7 +110,7 @@ function sortSecretFriends() {
     try {
         pairs = drawSecretFriends(names);
     } catch (error) {
-        alert(error.message);
+        showMessage(error.message, 'error');
         return;
     }
 
@@ -85,21 +118,23 @@ function sortSecretFriends() {
     pairs.forEach((receiver, giver) => {
         links.set(giver, generateLink(receiver));
     });
+    showMessage('Sorteio feito! Copie o link de cada pessoa e envie só para ela.', 'success');
     render();
 }
 
 document.addEventListener('DOMContentLoaded', () => {
     newNameTxtInp = document.getElementById('newNameTxtInp');
     namesContainer = document.getElementById('namesContainer');
-    const addNewNameBtn = document.getElementById('addNewNameBtn');
-    const sortSecretFriendsBtn = document.getElementById('sortSecretFriendsBtn');
+    messageEl = document.getElementById('message');
+    emptyStateEl = document.getElementById('emptyState');
+    countEl = document.getElementById('namesCount');
+    sortBtn = document.getElementById('sortSecretFriendsBtn');
 
-    sortSecretFriendsBtn.addEventListener('click', sortSecretFriends);
-    addNewNameBtn.addEventListener('click', addNewName);
-    newNameTxtInp.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter') {
-            event.preventDefault();
-            addNewName();
-        }
+    // O <form> cuida do Enter e do clique em "Adicionar".
+    document.getElementById('addForm').addEventListener('submit', (event) => {
+        event.preventDefault();
+        addNewName();
     });
+    sortBtn.addEventListener('click', sortSecretFriends);
+    render();
 });

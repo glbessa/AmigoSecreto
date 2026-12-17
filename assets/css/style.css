@@ -1,78 +1,346 @@
+/* ==========================================================================
+   Amigo Secreto — design system
+   Mesma identidade visual de sempre: cartão verde com canto "30px 0" sobre
+   fundo creme, laranja nas ações. Tudo sai dos tokens abaixo.
+   ========================================================================== */
+
+/* ---------- Fonte (Roboto hospedada aqui, sem CDN) ---------- */
+@font-face {
+    font-family: 'Roboto';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/roboto-400.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Roboto';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('../fonts/roboto-500.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Roboto';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('../fonts/roboto-700.woff2') format('woff2');
+}
+
+/* ---------- Tokens ---------- */
+:root {
+    /* Marca */
+    --green-700: #527853;      /* cartão */
+    --green-800: #3f5f40;      /* hover / ícones sobre creme */
+    --green-900: #2b4a2d;      /* texto sobre creme (contraste alto) */
+    --orange-400: #f58a3c;     /* hover (mais claro: mantém contraste com o texto escuro) */
+    --orange-500: #ee7214;     /* ação principal e pressionado */
+    --cream-100: #f9e8d9;      /* fundo da página e linhas da lista */
+    --cream-200: #f0d6bf;      /* hover sobre creme */
+    --white: #ffffff;
+    --ink: #1c2a1d;            /* texto sobre laranja/creme */
+    --danger-700: #a2361f;
+
+    /* Papéis semânticos */
+    --color-page: var(--cream-100);
+    --color-card: var(--green-700);
+    --color-on-card: #f5f5f5;
+    --color-field: var(--white);
+    --color-row: var(--cream-100);
+    --color-muted-on-row: #5b5f57;
+    --focus-on-card: var(--white);
+    --focus-on-row: var(--green-900);
+
+    /* Tipografia */
+    --font-sans: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --text-sm: 0.875rem;
+    --text-md: 1rem;
+    --text-lg: 1.25rem;
+    --text-xl: 1.75rem;
+    --text-display: clamp(1.75rem, 8vw, 2.5rem);
+
+    /* Espaço (escala de 4 px) */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.5rem;
+    --space-6: 2rem;
+
+    /* Forma */
+    --radius-sm: 4px;
+    --radius-card: 30px 0;     /* assinatura do cartão */
+    --target: 2.75rem;         /* alvo de toque mínimo (44 px) */
+    --shadow-card: 0 12px 32px rgb(43 74 45 / 0.28);
+    --shadow-row: 0 1px 0 rgb(43 74 45 / 0.12);
+
+    /* Movimento */
+    --ease: cubic-bezier(0.2, 0, 0, 1);
+    --speed: 140ms;
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
 body {
     margin: 0;
-    padding: 0 10%;
-    font-family: 'Roboto', sans-serif;
-    font-size: 16px;
-    /* cor de fundo em gradiente amarelo */
-    /*background: linear-gradient(90deg, #527853 30%, #527853 60%);*/
-    background-color: #F9E8D9;
-    display: flex;
-    align-items: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: var(--space-4);
+    background-color: var(--color-page);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-md);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
 }
 
+h1, h2, p { margin: 0; }
+
+[hidden] { display: none !important; }
+
+/* ---------- Cartão ---------- */
 main {
-    /* desfocar somente o fundo */
-    backdrop-filter: blur(10px);
-    background-color: #527853;
-    border-radius: 30px 0;
-    padding: 20px;
-    color: #f5f5f5;
+    width: 100%;
+    max-width: 30rem;
+    padding: var(--space-5);
+    background-color: var(--color-card);
+    color: var(--color-on-card);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
     text-align: center;
-    margin: 10px auto;
-    max-width: 90%;
 }
 
-input {
-    width: 100%;
-    padding: 10px;
-    margin: 10px 0;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    box-sizing: border-box;
+@media (min-width: 40rem) {
+    main { padding: var(--space-6); }
 }
 
-#sortSecretFriendsBtn {
-    background-color: #EE7214;
-    color: white;
-    padding: 10px;
-    border: none;
-    border-radius: 4px;
+.stack > * + * { margin-top: var(--space-4); }
+
+/* ---------- Tipografia ---------- */
+h1 {
+    font-size: var(--text-xl);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+}
+
+.lead {
+    margin-top: var(--space-2);
+    font-size: var(--text-md);
+}
+
+.eyebrow {
+    font-size: var(--text-md);
+    font-weight: 500;
+}
+
+.hint {
+    font-size: var(--text-sm);
+}
+
+/* ---------- Campo de texto ---------- */
+label {
+    display: block;
+    margin-bottom: var(--space-2);
+    font-weight: 500;
+    text-align: left;
+}
+
+.input-group {
+    display: flex;
+    gap: var(--space-2);
+}
+
+input[type='text'] {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: var(--target);
+    padding: 0 var(--space-3);
+    color: var(--ink);
+    background-color: var(--color-field);
+    border: 2px solid transparent;
+    border-radius: var(--radius-sm);
+    font: inherit;
+}
+
+input[type='text']::placeholder {
+    color: #6a6e66;
+}
+
+input[type='text']:hover {
+    border-color: var(--cream-200);
+}
+
+/* ---------- Botões ---------- */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: var(--target);
+    padding: 0 var(--space-4);
+    border: 0;
+    border-radius: var(--radius-sm);
+    font: inherit;
+    font-weight: 700;
+    color: var(--ink);
     cursor: pointer;
+    transition: background-color var(--speed) var(--ease), transform var(--speed) var(--ease);
+}
+
+.btn:active:not(:disabled) { transform: translateY(1px); }
+
+.btn-primary {
     width: 100%;
+    background-color: var(--orange-500);
+}
+.btn-primary:hover:not(:disabled) { background-color: var(--orange-400); }
+
+.btn-secondary {
+    flex: none;
+    background-color: var(--cream-100);
+}
+.btn-secondary:hover:not(:disabled) { background-color: var(--cream-200); }
+
+.btn:disabled {
+    cursor: not-allowed;
+    color: rgb(28 42 29 / 0.7);
+    background-color: rgb(249 232 217 / 0.55);
+}
+
+/* ---------- Foco visível ---------- */
+:is(input, button, a):focus-visible {
+    outline: 3px solid var(--focus-on-card);
+    outline-offset: 2px;
+}
+
+/* ---------- Avisos ---------- */
+.message {
+    padding: var(--space-3);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    background-color: rgb(255 255 255 / 0.16);
+}
+.message:empty { display: none; }
+.message.is-error { background-color: var(--cream-100); color: var(--danger-700); }
+.message.is-success { background-color: var(--cream-100); color: var(--green-900); }
+
+/* ---------- Lista de participantes ---------- */
+.list-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: var(--space-2);
+    text-align: left;
+}
+
+h2 {
+    font-size: var(--text-md);
+    font-weight: 700;
+}
+
+.count {
+    font-size: var(--text-sm);
+    font-weight: 500;
+}
+
+.names {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: var(--space-2);
 }
 
 .singleNameContainer {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    margin: 10px 0;
-    background-color: #F9E8D9;
-    color: black;
+    gap: var(--space-1);
+    padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+    min-height: calc(var(--target) + var(--space-2));
+    color: var(--ink);
+    background-color: var(--color-row);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-row);
+    text-align: left;
 }
 
-.singleNameContainer p {
-    width: 80%;
-    overflow: scroll;
-    text-wrap: nowrap;
+.singleNameContainer .name {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-weight: 500;
+    overflow-wrap: anywhere;
 }
 
-.singleNameContainer input {
-    width: 10%;
+.empty {
+    padding: var(--space-5) var(--space-4);
+    border: 2px dashed rgb(245 245 245 / 0.55);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-sm);
 }
 
-.singleNameContainer button {
-    background-color: #EE7214;
-    padding: 10px;
-    border: none;
-    border-radius: 4px;
+/* ---------- Botão de ícone ---------- */
+.icon-btn {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: var(--target);
+    height: var(--target);
+    padding: 0;
+    color: var(--green-800);
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius-sm);
     cursor: pointer;
+    transition: background-color var(--speed) var(--ease), color var(--speed) var(--ease);
 }
 
-.singleNameContainer img {
-    width: 20px;
-    height: 20px;
-    cursor: pointer;
+.icon-btn::before {
+    content: '';
+    width: 1.375rem;
+    height: 1.375rem;
+    background-color: currentColor;
+    -webkit-mask: var(--icon) center / contain no-repeat;
+    mask: var(--icon) center / contain no-repeat;
+}
+
+.icon-btn:hover:not(:disabled) { background-color: var(--cream-200); }
+.icon-btn:disabled { color: #8d8f89; cursor: not-allowed; }
+.icon-btn:focus-visible { outline-color: var(--focus-on-row); }
+
+.copySecretBtn { --icon: url('../icons/copy.svg'); }
+.copySecretBtn.is-copied { --icon: url('../icons/check.svg'); color: var(--green-900); }
+
+.removeBtn { --icon: url('../icons/circular_x.svg'); }
+.removeBtn:hover:not(:disabled) { color: var(--danger-700); }
+
+/* ---------- Página de revelação (verify) ---------- */
+.reveal {
+    display: grid;
+    gap: var(--space-3);
+    justify-items: center;
+}
+
+.reveal-name {
+    max-width: 100%;
+    padding: var(--space-4) var(--space-5);
+    color: var(--ink);
+    background-color: var(--cream-100);
+    border-radius: var(--radius-card);
+    font-size: var(--text-display);
+    font-weight: 700;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Acessibilidade: movimento ---------- */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
 }

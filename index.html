@@ -2,22 +2,41 @@
 <html lang="pt-br">
     <head>
         <meta charset="UTF-8">
-        <meta http-equiv="X-UA-Compatible" content="IE=edge">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="theme-color" content="#527853">
+        <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%81%3C/text%3E%3C/svg%3E">
+        <link rel="preload" href="./assets/fonts/roboto-400.woff2" as="font" type="font/woff2" crossorigin>
         <link rel="stylesheet" href="./assets/css/style.css">
         <title>Amigo Secreto</title>
     </head>
     <body>
-        <main>
-            <h2>Amigo Secreto</h2>
-            <div id="addContainer">
-                <p>Digite um nome:</p>
-                <input type="text" id="newNameTxtInp">
-                <input type="button" id="addNewNameBtn" value="Adicionar">
-                <input type="button" id="sortSecretFriendsBtn" value="Sortear">
-            </div>
-            <div id="namesContainer">
-            </div>
+        <main class="stack">
+            <header>
+                <h1>Amigo Secreto</h1>
+                <p class="lead">Adicione os nomes, sorteie e envie a cada pessoa o link dela.</p>
+            </header>
+
+            <form id="addForm" novalidate>
+                <label for="newNameTxtInp">Digite um nome</label>
+                <div class="input-group">
+                    <input type="text" id="newNameTxtInp" maxlength="60" autocomplete="off" enterkeyhint="done">
+                    <button type="submit" id="addNewNameBtn" class="btn btn-secondary">Adicionar</button>
+                </div>
+            </form>
+
+            <p id="message" class="message" role="status" aria-live="polite"></p>
+
+            <section aria-labelledby="namesTitle">
+                <div class="list-header">
+                    <h2 id="namesTitle">Participantes</h2>
+                    <span id="namesCount" class="count"></span>
+                </div>
+                <ul id="namesContainer" class="names"></ul>
+                <p id="emptyState" class="empty">Nenhum nome ainda. Adicione pelo menos 2 para sortear.</p>
+            </section>
+
+            <button type="button" id="sortSecretFriendsBtn" class="btn btn-primary" disabled>Sortear</button>
+            <p class="hint">Depois de sortear, copie o link de cada pessoa e envie só para ela.</p>
         </main>
         <script src="./assets/js/core.js"></script>
         <script src="./assets/js/home.js"></script>

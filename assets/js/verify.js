@@ -3,8 +3,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const friendNameText = document.getElementById('friendName');
 
     if (friendName === null) {
-        document.querySelector('#friendContainer p').textContent = 'Link inválido.';
+        document.querySelector('#friendContainer .eyebrow').textContent = 'Link inválido.';
         friendNameText.textContent = 'Peça um novo link a quem organizou o sorteio.';
+        friendNameText.style.fontSize = 'var(--text-lg)';
+        document.getElementById('friendHint').hidden = true;
         return;
     }
     friendNameText.textContent = friendName;
