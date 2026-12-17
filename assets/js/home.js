@@ -1,172 +1,105 @@
-function createNameContainer(name) {
-    let singleNameContainer = document.createElement('div');
-    singleNameContainer.setAttribute('class', 'singleNameContainer');
+// Estado em memória: a lista de nomes e, depois do sorteio, o link de cada um.
+let names = [];
+let links = new Map(); // nome -> link do amigo sorteado; vazio enquanto a lista mudou
 
-    const nameTxt = document.createElement('p');
-    nameTxt.textContent = newName;
+let newNameTxtInp;
+let namesContainer;
 
-    const copySecretBtn = document.createElement('input');
-    copySecretBtn.type = 'button';
-    copySecretBtn.setAttribute('class', 'copySecretBtn');
-    copySecretBtn.value = 'Copiar link';
-    copySecretBtn.disabled = true;
-
-    const removeBtn = document.createElement('input');
-    removeBtn.type = 'button';
-    removeBtn.value = 'X';
-    
-    removeBtn.addEventListener('click', (event) => {
-        singleNameContainer.remove();
-    });
-    
-    singleNameContainer.appendChild(nameTxt);
-    singleNameContainer.appendChild(copySecretBtn);
-    singleNameContainer.appendChild(removeBtn);
-
-    return singleNameContainer;
+function generateLink(name) {
+    // Relativo à página atual: funciona em qualquer caminho, porta ou domínio.
+    const url = new URL('verify/', window.location.href);
+    url.search = encodeToken(name);
+    return url.href;
 }
 
-function addNewNameToContainer() {
-    const newName = newNameTxtInp.value;
-    if (newName == '') {
+function invalidateLinks() {
+    links = new Map();
+}
+
+function render() {
+    namesContainer.replaceChildren();
+
+    names.forEach((name) => {
+        const row = document.createElement('div');
+        row.className = 'singleNameContainer';
+
+        const nameTxt = document.createElement('p');
+        nameTxt.textContent = name;
+
+        const link = links.get(name);
+        const copySecretBtn = document.createElement('img');
+        copySecretBtn.className = 'copySecretBtn';
+        copySecretBtn.alt = 'Copiar link';
+        copySecretBtn.title = link ? 'Copiar link' : 'Sorteie para liberar o link';
+        copySecretBtn.src = link ? 'assets/icons/copy.svg' : 'assets/icons/copy_disabled.svg';
+        if (link) {
+            copySecretBtn.addEventListener('click', () => {
+                navigator.clipboard.writeText(link);
+            });
+        } else {
+            copySecretBtn.setAttribute('aria-disabled', 'true');
+            copySecretBtn.style.cursor = 'not-allowed';
+        }
+
+        const removeBtn = document.createElement('img');
+        removeBtn.src = 'assets/icons/circular_x.svg';
+        removeBtn.alt = 'Remover';
+        removeBtn.addEventListener('click', () => {
+            names = names.filter((n) => n !== name);
+            invalidateLinks();
+            render();
+        });
+
+        row.append(nameTxt, copySecretBtn, removeBtn);
+        namesContainer.appendChild(row);
+    });
+}
+
+function addNewName() {
+    const newName = newNameTxtInp.value.trim().replace(/\s+/g, ' ');
+    if (newName === '') {
         alert('Digite um nome para adicionar');
         return;
     }
-
-    newNameTxtInp.value = '';
-
-    let singleNameContainer = document.createElement('div');
-    singleNameContainer.setAttribute('class', 'singleNameContainer');
-
-    const nameTxt = document.createElement('p');
-    nameTxt.textContent = newName;
-
-    const copySecretBtn = document.createElement('img');
-    copySecretBtn.src = 'assets/icons/copy_disabled.svg';
-    copySecretBtn.setAttribute('class', 'copySecretBtn');
-    copySecretBtn.disabled = true;
-
-    const removeBtn = document.createElement('img');
-    removeBtn.src = 'assets/icons/circular_x.svg';
-    
-    removeBtn.addEventListener('click', (event) => {
-        disableAllCopyBtns();
-        singleNameContainer.remove();
-    });
-    
-    singleNameContainer.appendChild(nameTxt);
-    singleNameContainer.appendChild(copySecretBtn);
-    singleNameContainer.appendChild(removeBtn);
-    
-    namesContainer.appendChild(singleNameContainer);
-}
-
-function getRandomInt(max) {
-    return Math.floor(Math.random() * max);
-}
-
-function generateLink(name) {
-    const b64Name = btoa(name);
-    return `${window.location.protocol}//${window.location.hostname}/AmigoSecreto/verify/?${b64Name}`;
-}
-
-function disableAllCopyBtns() {
-    const copySecretsBtnsArray = document.getElementsByClassName('copySecretBtn');
-
-    for (let i = 0; i < copySecretsBtnsArray.length; i++) {
-        copySecretsBtnsArray[i].disabled = true;
-        copySecretsBtnsArray[i].src = 'assets/icons/copy_disabled.svg';
-    }
-}
-
-function getNames() {
-    const singleNameContainersArray = document.getElementsByClassName('singleNameContainer');
-    let names = [];
-
-    for (let i = 0; i < singleNameContainersArray.length; i++) {
-        names.push(singleNameContainersArray[i].getElementsByTagName('p')[0].textContent);
-    }
-
-    return names;
-}
-
-function getNamesMap() {
-    const singleNameContainersArray = document.getElementsByClassName('singleNameContainer');
-    let names = new Map();
-
-    for (let i = 0; i < singleNameContainersArray.length; i++) {
-        names.set(singleNameContainersArray[i].getElementsByTagName('p')[0].textContent, "");
-    }
-
-    return names;
-}
-
-function sortSecretFriends() {
-    const singleNameContainersArray = document.getElementsByClassName('singleNameContainer');
-    let namesRelation = getNamesMap();
-    let names = getNames();
-    let randX;
-    let is_even = names.length % 2 == 0;
-
-    if (singleNameContainersArray.length < 2) {
-        alert('Adicione pelo menos 2 nomes para sortear os amigos secretos');
+    if (names.some((n) => nameKey(n) === nameKey(newName))) {
+        alert(`"${newName}" já está na lista. Use um nome diferente (ex.: com sobrenome).`);
         return;
     }
 
-    for (let i = 0; i < singleNameContainersArray.length; i++) {
-        let actualName = singleNameContainersArray[i].getElementsByTagName('p')[0].textContent;
-
-        while (true) {
-            randX = getRandomInt(names.length);
-
-            if (names[randX] != actualName && is_even == false && namesRelation.get(names[randX]) != actualName && namesRelation.get(actualName) != names[randX]) {
-                break;
-            }
-            else if (names[randX] != actualName && is_even == true) {
-                break;
-            }
-            else if (names.length == 1) {
-                i = 0;
-                names = getNames();
-            }
-        }
-    
-        console.log(`${names[randX]} -> ${actualName}`);
-
-        const nameChoosen = names[randX];
-        namesRelation.set(actualName, nameChoosen);
-        names.splice(randX, 1);
-
-        const link = generateLink(nameChoosen);
-        const copySecretBtn = singleNameContainersArray[i].getElementsByClassName('copySecretBtn')[0];
-        copySecretBtn.disabled = false;
-        copySecretBtn.src = 'assets/icons/copy.svg';
-
-        copySecretBtn.addEventListener('click', (event) => {
-            navigator.clipboard.writeText(link);
-        });
-    }
-
-    console.log(namesRelation.size);
+    names.push(newName);
+    newNameTxtInp.value = '';
+    invalidateLinks();
+    render();
 }
 
-document.addEventListener('DOMContentLoaded', (event) => {
-    const newNameTxtInp = document.getElementById("newNameTxtInp");
-    const addNewNameBtn = document.getElementById("addNewNameBtn");
-    const namesContainer = document.getElementById("namesContainer");
-    const sortSecretFriendsBtn = document.getElementById("sortSecretFriendsBtn");
+function sortSecretFriends() {
+    let pairs;
+    try {
+        pairs = drawSecretFriends(names);
+    } catch (error) {
+        alert(error.message);
+        return;
+    }
 
-    sortSecretFriendsBtn.addEventListener('click', (event) => {
-        sortSecretFriends();
+    links = new Map();
+    pairs.forEach((receiver, giver) => {
+        links.set(giver, generateLink(receiver));
     });
-    addNewNameBtn.addEventListener('click', (event) => {
-        disableAllCopyBtns();
-        addNewNameToContainer(namesContainer, newNameTxtInp);
-    });
-    newNameTxtInp.addEventListener('keypress', (event) => {
-        if (event.key == 'Enter') {
+    render();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    newNameTxtInp = document.getElementById('newNameTxtInp');
+    namesContainer = document.getElementById('namesContainer');
+    const addNewNameBtn = document.getElementById('addNewNameBtn');
+    const sortSecretFriendsBtn = document.getElementById('sortSecretFriendsBtn');
+
+    sortSecretFriendsBtn.addEventListener('click', sortSecretFriends);
+    addNewNameBtn.addEventListener('click', addNewName);
+    newNameTxtInp.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
             event.preventDefault();
-            addNewNameBtn.click();
+            addNewName();
         }
     });
 });

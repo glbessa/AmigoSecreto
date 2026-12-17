@@ -1,6 +1,11 @@
-document.addEventListener('DOMContentLoaded', (event) => {
-    const seuAmigoSecreto = atob(window.location.search.split('?')[1]);
-    const friendNameText = window.document.getElementById("friendName");
+document.addEventListener('DOMContentLoaded', () => {
+    const friendName = decodeToken(window.location.search.slice(1));
+    const friendNameText = document.getElementById('friendName');
 
-    friendNameText.textContent = seuAmigoSecreto;
+    if (friendName === null) {
+        document.querySelector('#friendContainer p').textContent = 'Link inválido.';
+        friendNameText.textContent = 'Peça um novo link a quem organizou o sorteio.';
+        return;
+    }
+    friendNameText.textContent = friendName;
 });
