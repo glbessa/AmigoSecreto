@@ -48,14 +48,41 @@
                     <h2 id="namesTitle">Participantes</h2>
                     <span id="namesCount" class="count"></span>
                 </div>
+                <p id="currentDrawInfo" class="current-info" hidden></p>
                 <ul id="namesContainer" class="names"></ul>
                 <p id="emptyState" class="empty">Nenhum nome ainda. Adicione pelo menos 2 para sortear.</p>
             </section>
 
             <button type="button" id="sortSecretFriendsBtn" class="btn btn-primary" disabled>Sortear</button>
             <p class="hint">Depois de sortear, copie o link de cada pessoa e envie só para ela.</p>
+
+            <section class="saved" aria-labelledby="saveTitle">
+                <div class="list-header">
+                    <h2 id="saveTitle">Salvar este sorteio</h2>
+                    <button type="button" id="newDrawBtn" class="btn-link" hidden>Novo sorteio</button>
+                </div>
+                <form id="saveForm" novalidate>
+                    <label for="drawNameInp">Nome do sorteio</label>
+                    <div class="input-group">
+                        <input type="text" id="drawNameInp" maxlength="60" autocomplete="off" placeholder="Ex.: Amigo secreto da firma">
+                        <button type="submit" id="saveDrawBtn" class="btn btn-secondary" disabled>Salvar</button>
+                    </div>
+                </form>
+                <p id="saveHint" class="hint">Fica salvo só neste navegador, para você abrir depois sem sortear de novo.</p>
+                <p id="savedMessage" class="message" role="status" aria-live="polite"></p>
+            </section>
+
+            <section aria-labelledby="savedListTitle">
+                <div class="list-header">
+                    <h2 id="savedListTitle">Sorteios salvos</h2>
+                    <span id="savedCount" class="count"></span>
+                </div>
+                <ul id="savedList" class="names"></ul>
+                <p id="savedEmpty" class="empty">Nenhum sorteio salvo ainda.</p>
+            </section>
         </main>
         <script src="./assets/js/core.js"></script>
+        <script src="./assets/js/storage.js"></script>
         <script src="./assets/js/home.js"></script>
     </body>
 </html>

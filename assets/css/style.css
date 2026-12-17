@@ -223,7 +223,7 @@ input[type='text']:hover {
     border-radius: var(--radius-sm);
     font-size: var(--text-sm);
     font-weight: 500;
-    background-color: rgb(255 255 255 / 0.16);
+    background-color: rgb(0 0 0 / 0.2); /* escurece o verde: texto claro com contraste AA */
 }
 .message:empty { display: none; }
 .message.is-error { background-color: var(--cream-100); color: var(--danger-700); }
@@ -317,6 +317,95 @@ h2 {
 
 .removeBtn { --icon: url('../icons/circular_x.svg'); }
 .removeBtn:hover:not(:disabled) { color: var(--danger-700); }
+
+/* ---------- Sorteios salvos ---------- */
+.saved {
+    padding-top: var(--space-4);
+    border-top: 1px solid rgb(245 245 245 / 0.35);
+}
+
+.saved .list-header {
+    align-items: center;
+}
+
+.saved .hint,
+.saved .message {
+    margin-top: var(--space-2);
+}
+
+.current-info {
+    margin: calc(var(--space-1) * -1) 0 var(--space-2);
+    font-size: var(--text-sm);
+    text-align: left;
+}
+
+.btn-link {
+    min-height: var(--target);
+    padding: 0 var(--space-2);
+    color: var(--color-on-card);
+    background: none;
+    border: 0;
+    border-radius: var(--radius-sm);
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+.btn-link:hover { background-color: rgb(255 255 255 / 0.14); }
+.btn-link.is-armed { color: var(--ink); background-color: var(--cream-100); text-decoration: none; font-weight: 700; }
+
+.saved-item {
+    flex-wrap: wrap;
+    padding-left: var(--space-4);
+}
+
+.saved-item.is-current {
+    box-shadow: inset 4px 0 0 var(--orange-500);
+}
+
+.saved-info {
+    flex: 1 1 9rem;
+    min-width: 0;
+}
+
+.saved-name {
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.saved-meta {
+    font-size: var(--text-sm);
+    color: var(--color-muted-on-row);
+}
+
+.saved-actions {
+    display: flex;
+    flex: none;
+    gap: var(--space-1);
+}
+
+.row-btn {
+    min-height: var(--target);
+    padding: 0 var(--space-3);
+    color: var(--green-900);
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius-sm);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color var(--speed) var(--ease);
+}
+.row-btn:hover { background-color: var(--cream-200); }
+.row-btn:focus-visible { outline-color: var(--focus-on-row); }
+.row-btn.is-armed,
+.row-btn.is-armed:hover { color: var(--white); background-color: var(--danger-700); }
+
+/* Botão de ação que pede um segundo toque (refazer, descartar). */
+.btn.is-armed,
+.btn.is-armed:hover { color: var(--white); background-color: var(--danger-700); }
 
 /* ---------- Página de revelação (verify) ---------- */
 .reveal {
